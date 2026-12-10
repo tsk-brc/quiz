@@ -1,9 +1,7 @@
-
-version: '3'
 services:
   nginx:
     container_name: nginx
-    image: nginx
+    image: nginx:1.30
     ports:
       - 8880:80
     depends_on:
@@ -14,7 +12,7 @@ services:
       - ./web:/usr/share/nginx/html
   app:
     container_name: php_program
-    image: php:7.4-fpm
+    build: ./php
     depends_on:
       - db
     volumes:
@@ -23,10 +21,9 @@ services:
       - ./web:/usr/share/nginx/html
   db:
     container_name: mysql
-    command: mysqld --character-set-server=utf8 --collation-server=utf8_unicode_ci --skip-character-set-client-handshake
-    image: mysql:5.7
+    build: ./mysql
     ports:
-      - 3306:3306
+      - 127.0.0.1:13306:3306
     volumes:
       - ./mysql/data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d
@@ -37,7 +34,7 @@ services:
       MYSQL_ROOT_PASSWORD: root-pass
   phpmyadmin:
     container_name: phpmyadmin
-    image: phpmyadmin/phpmyadmin:latest
+    image: phpmyadmin:5.2
     ports:
       - 8888:80
     depends_on:

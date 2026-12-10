@@ -1,5 +1,5 @@
 #使用するDockerイメージ
-FROM mysql:5.7
+FROM mysql:9.7
 
 #MySQL設定ファイルをイメージ内にコピー
 ADD my.cnf /etc/mysql/conf.d/my.cnf
