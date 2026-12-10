@@ -4,6 +4,9 @@
 そのため、CSSは適用していない。<br>
 見た目は良くないが、それも悪くないだろう。<br>
 <br>
+
+## 機能
+
 ### 早押しクイズ練習
 暗記済、暗記不要のデータからのみ出題される。<br>
 押しポイントの練習を行える。
@@ -22,3 +25,61 @@ jpgのファイル名を答えとして表示するので、ファイル名を�
 <br>
 ### みんなでクイズ
 問題と答えをランダムで表示する。これにより出題者になることができる。
+
+## 起動
+
+Docker（Docker Compose v2）が必要。
+
+```bash
+docker compose up -d --build
+```
+
+| 画面 | URL |
+|---|---|
+| アプリ | http://localhost:8880 |
+| phpMyAdmin | http://localhost:8888 |
+
+ホストのMySQLクライアントからは、`127.0.0.1:13306`にユーザー`user`・パスワード`pass`で接続できる。止めるときは`docker compose down`を実行する。
+
+初めて起動したときは、`mysql/init`のSQLでテーブルが作られるが、問題は1問も入っていない。phpMyAdminから`quiz`テーブルに登録する。画像クイズの画像は`web/images`に置く。問題と画像はGitに入らない。
+
+## DBのデータ
+
+問題のデータは`mysql/data`にあり、`.gitignore`で除外しているのでGitには入っていない。消えると戻せないので、バックアップを取っておく。
+
+### バックアップ
+
+```bash
+docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --set-gtid-purged=OFF --databases quiz' > ~/quiz-backup-$(date +%Y%m%d).sql
+```
+
+- 書き出し先はリポジトリの外にする。公開リポジトリなので、誤ってコミットしないようにするため
+- MySQLはGTIDが有効なので、`--set-gtid-purged=OFF`を外すと、同じサーバーに戻すときに`ERROR 3546`で失敗する
+
+### リストア
+
+```bash
+docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < ~/quiz-backup-YYYYMMDD.sql
+```
+
+`quiz`テーブルを作り直してから流し込むので、今のデータはバックアップの内容に置き換わる。
+
+## テーブル定義を変える
+
+`mysql/init`に`YYYYMMDD_内容.sql`の名前でSQLを追加する。`mysql/init`のSQLは、`mysql/data`が空の状態で初めて起動したときしか流れないので、今あるDBには次のコマンドで流す。
+
+```bash
+docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" quiz' < mysql/init/YYYYMMDD_内容.sql
+```
+
+## イメージを更新する
+
+PHP・MySQL・nginx・phpMyAdminのイメージは、`8.6`のようにminorまでのタグで指定している。patchの更新を取り込むときは、次を実行する。
+
+```bash
+docker compose pull
+docker compose build --pull
+docker compose up -d
+```
+
+MySQLのメジャーバージョンを上げるときは、古いデータディレクトリを読めないことがある。上げる前にバックアップを取り、`mysql/data`をリポジトリの外へ移してから`git checkout -- mysql/data/.gitkeep`で空のディレクトリを作り直し、起動してからリストアする。
