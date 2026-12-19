@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+docker compose build
+docker build --target ci --tag quiz-ci php
+
+# Linuxでvendorがrootの持ち物にならないよう、ホストのユーザーで動かす
+# そのユーザーはHOMEの/に書き込めないので、COMPOSER_HOMEを/tmpに置く
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  --env COMPOSER_HOME=/tmp/composer \
+  --volume "$PWD:/app" \
+  --workdir /app \
+  quiz-ci sh -c 'composer install --no-interaction --no-progress && composer ci'

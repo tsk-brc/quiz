@@ -9,15 +9,17 @@ docker compose up -d --build   # Start nginx, PHP-FPM, MySQL and phpMyAdmin
 docker compose down            # Stop
 docker compose logs -f app     # PHP-FPM logs
 docker compose exec db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" quiz'   # MySQL shell
+bin/ci                         # Same checks as the CI lint job, run in Docker
 ```
 
 - App: http://localhost:8880, phpMyAdmin: http://localhost:8888, MySQL from the host: `127.0.0.1:13306` (user `user`, password `pass`)
-- There are no tests, linters or CI yet. Check a change by opening the affected pages (or `curl` them) and looking for `Warning`, `Deprecated` or `Fatal error` in the response (`display_errors` is on).
+- `bin/ci` builds the compose images, then runs `php -l`, PHP_CodeSniffer (PSR-12), PHPStan (level 1) and `composer audit` in the `ci` stage of `php/Dockerfile`, so the host needs only Docker. PHPCS warnings such as line length are printed but don't fail. Locally it also checks untracked files under `web/`.
+- There are no tests yet. Also check a change by opening the affected pages (or `curl` them) and looking for `Warning`, `Deprecated` or `Fatal error` in the response (`display_errors` is on).
 - Backup, restore and schema change commands are in README.md.
 
 ## Architecture
 
-Plain PHP pages with no framework and no Composer. nginx (`nginx/nginx.conf`) serves `web/` and passes `*.php` to PHP-FPM, built from `php/Dockerfile`. MySQL is built from `mysql/Dockerfile` with `mysql/my.cnf` (server charset utf8mb4).
+Plain PHP pages with no framework. Composer only installs the dev tools into `vendor/` at the repository root; the pages don't load it. nginx (`nginx/nginx.conf`) serves `web/` and passes `*.php` to PHP-FPM, built from `php/Dockerfile`. MySQL is built from `mysql/Dockerfile` with `mysql/my.cnf` (server charset utf8mb4).
 
 - `web/index.html` — menu
 - `web/buzzering-quiz.php` — 早押し: types the question out one character at a time; picks from `status != 0`
@@ -39,4 +41,6 @@ One table, `quiz`: `id`, `quiz_sentence`, `quiz_answer`, `genre`, `level`, `stat
 - A MySQL major upgrade may not read the old data directory: dump, start from an empty `mysql/data`, then restore.
 - When testing against the real data, don't press `正解した！` / `不正解だった…` or request `training-quiz.php?key=...`: it changes the counters.
 - Existing pages build SQL by string interpolation and print DB values without escaping. Use prepared statements and `htmlspecialchars` in new code.
+- `phpstan-baseline.neon` holds the PHPStan errors that predate CI. After fixing one, delete its entry: an entry that no longer matches fails CI.
+- The `lint` job name is meant to be a required check in the master ruleset; rename both together.
 - The repository is public. Quiz data (`mysql/data/*`) and images (`web/images/*.jpg`) are gitignored; keep them out of commits.

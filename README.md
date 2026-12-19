@@ -83,3 +83,25 @@ docker compose up -d
 ```
 
 MySQLのメジャーバージョンを上げるときは、古いデータディレクトリを読めないことがある。上げる前にバックアップを取り、`mysql/data`をリポジトリの外へ移してから`git checkout -- mysql/data/.gitkeep`で空のディレクトリを作り直し、起動してからリストアする。
+
+## チェック（CI）
+
+PRとmasterへのpushで、GitHub Actionsの`lint`ジョブが次を確かめる。ローカルでは`bin/ci`で同じチェックを実行できる。Dockerの中で動くので、ホストにPHPやComposerは要らない。
+
+- `docker compose build`が通る
+- `web`配下のPHPファイルに構文エラーが無い（`php -l`）
+- コーディング規約（PSR-12）に違反していない（PHP_CodeSniffer）。1行120字を超えたなどの警告は表示されるが、失敗にはしない
+- 静的解析でエラーが無い（PHPStanのレベル1）
+- 開発用のツールに脆弱性が無い（`composer audit`）
+
+チェックは`php/Dockerfile`の`ci`ステージのイメージで動くので、PHPのバージョンはアプリと同じになる。
+
+規約違反の多くは自動で直せる。`bin/ci`を一度実行してイメージを作ってから、次を実行する。`web`配下のファイルがすべて書き換わる。
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/app" -w /app quiz-ci vendor/bin/phpcbf
+```
+
+PHPStanのエラーのうち、CIを入れる前からあったものは`phpstan-baseline.neon`に入れてあり、失敗にならない。そのエラーを直したら、`phpstan-baseline.neon`からその項目を消す。残したままだと、一致するエラーが無いとしてCIが失敗する。
+
+ローカルの`bin/ci`は、Gitに追加していない`web`配下のファイルもチェックする。
