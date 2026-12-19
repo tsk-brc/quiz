@@ -12,19 +12,19 @@
 // 対象となるディレクトリのファイルを取得
 $files = glob('./images/*.jpg');
 
-$files = $files[mt_rand(0, count($files)-1)];
+$files = $files[mt_rand(0, count($files) - 1)];
 
 if (is_file($files)) {
-  // 不要な文字列をトリムする
-  $str = ltrim($files, './images/');
-  $str = rtrim($str, '.jpg');
-  $answer = $str;
+    // 不要な文字列をトリムする
+    $str = ltrim($files, './images/');
+    $str = rtrim($str, '.jpg');
+    $answer = $str;
 }
 print('問題');
 print('<br />');
 print('次の画像は何でしょう');
 print('<br />');
-print '<img src="'.$files.'" alt="" width=450 height=360>';
+print '<img src="' . $files . '" alt="" width=450 height=360>';
 print('<br />');
 print('<br />');
 echo <<<EOM
