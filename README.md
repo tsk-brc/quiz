@@ -105,3 +105,5 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/app" -w /app quiz-ci vendor
 PHPStanのエラーのうち、CIを入れる前からあったものは`phpstan-baseline.neon`に入れてあり、失敗にならない。そのエラーを直したら、`phpstan-baseline.neon`からその項目を消す。残したままだと、一致するエラーが無いとしてCIが失敗する。
 
 ローカルの`bin/ci`は、Gitに追加していない`web`配下のファイルもチェックする。
+
+masterはルールセットで保護していて、PRを通さないと変更できない。`lint`が失敗しているPRはマージできない。
