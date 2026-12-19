@@ -42,5 +42,5 @@ One table, `quiz`: `id`, `quiz_sentence`, `quiz_answer`, `genre`, `level`, `stat
 - When testing against the real data, don't press `正解した！` / `不正解だった…` or request `training-quiz.php?key=...`: it changes the counters.
 - Existing pages build SQL by string interpolation and print DB values without escaping. Use prepared statements and `htmlspecialchars` in new code.
 - `phpstan-baseline.neon` holds the PHPStan errors that predate CI. After fixing one, delete its entry: an entry that no longer matches fails CI.
-- The `lint` job name is meant to be a required check in the master ruleset; rename both together.
+- master is protected by the `master: require CI` ruleset: changes go in only through a PR whose `lint` check passes, and direct pushes, force pushes and deleting master are rejected. The ruleset matches checks by job name, so renaming the `lint` job or adding a job that must pass (such as `test`) needs the ruleset changed too.
 - The repository is public. Quiz data (`mysql/data/*`) and images (`web/images/*.jpg`) are gitignored; keep them out of commits.

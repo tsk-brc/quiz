@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  # masterのルールセットで、このジョブ名を必須チェックに指定する。名前を変えるときはルールセットも直す
+  # masterのルールセットで、このジョブ名を必須チェックに指定している。名前を変えるときはルールセットも直す
   lint:
     runs-on: ubuntu-latest
     steps:
