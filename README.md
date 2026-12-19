@@ -107,3 +107,20 @@ PHPStanのエラーのうち、CIを入れる前からあったものは`phpstan
 ローカルの`bin/ci`は、Gitに追加していない`web`配下のファイルもチェックする。
 
 masterはルールセットで保護していて、PRを通さないと変更できない。`lint`が失敗しているPRはマージできない。
+
+## 依存の更新（Dependabot）
+
+Dependabotが週1回、次の依存に新しい版が出ていないか確かめ、PRを作る。
+
+- Composerで入れた開発用のツール
+- GitHub Actionsのアクション
+- Dockerのイメージ（`php/Dockerfile`・`mysql/Dockerfile`のFROMと、`docker-compose.yml`のnginx・phpMyAdmin）
+
+ComposerとActionsのminor・patchの更新は、エコシステムごとに1つのPRにまとまり、`lint`が通ると自動でマージされる。majorの更新は手でマージする。
+
+Dockerのイメージの更新は自動でマージしない。タグをminorまでで指定しているので、来るのはminor以上の更新になる。`docker compose up -d --build`で起動し、全画面を開いて動作を確かめてからマージする。patchの更新は「イメージを更新する」の手順で取り込む。
+
+- MySQLはLTSだけを使うので、9.7より新しいタグ（Innovationリリースの26.xなど）はPRにしない。次のLTSには「イメージを更新する」の手順で手で上げ、`.github/dependabot.yml`の`ignore`の範囲も直す
+- nginxはstable（minorが偶数）だけを使うので、mainline（minorが奇数）はPRにしない。`ignore`には1.39までの奇数を書いてあるので、足りなくなったら足す
+
+Dependabot security updatesも有効にしてあり、脆弱性のある依存には、週1回の確認を待たずにPRが来る。

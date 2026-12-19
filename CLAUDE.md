@@ -43,4 +43,6 @@ One table, `quiz`: `id`, `quiz_sentence`, `quiz_answer`, `genre`, `level`, `stat
 - Existing pages build SQL by string interpolation and print DB values without escaping. Use prepared statements and `htmlspecialchars` in new code.
 - `phpstan-baseline.neon` holds the PHPStan errors that predate CI. After fixing one, delete its entry: an entry that no longer matches fails CI.
 - master is protected by the `master: require CI` ruleset: changes go in only through a PR whose `lint` check passes, and direct pushes, force pushes and deleting master are rejected. The ruleset matches checks by job name, so renaming the `lint` job or adding a job that must pass (such as `test`) needs the ruleset changed too.
+- Dependabot opens weekly PRs. Composer and GitHub Actions minor/patch PRs auto-merge once `lint` passes; `--auto` relies on the ruleset requiring `lint`. Docker image PRs (php, mysql, nginx, phpMyAdmin) are merged by hand after `docker compose up -d --build` and opening every page.
+- MySQL stays on LTS: `.github/dependabot.yml` ignores tags newer than 9.7 (Innovation releases such as 26.x). When moving to the next LTS, raise that range too. nginx odd minors (mainline) are ignored up to 1.39; add more when they run out.
 - The repository is public. Quiz data (`mysql/data/*`) and images (`web/images/*.jpg`) are gitignored; keep them out of commits.
