@@ -16,7 +16,7 @@ $password = 'root-pass';
 print('問題');
 print('<br />');
 
-try{
+try {
     $dbh = new PDO($dsn, $user, $password);
 
     $sql = 'SELECT * FROM quiz ORDER BY RAND() LIMIT 1;';
@@ -28,8 +28,8 @@ try{
         print('<br />');
         print($row['quiz_answer']);
     }
-}catch (PDOException $e){
-    print('Error:'.$e->getMessage());
+} catch (PDOException $e) {
+    print('Error:' . $e->getMessage());
     die();
 }
 

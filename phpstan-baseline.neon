@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Variable \$answer might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: web/imaging-quiz.php

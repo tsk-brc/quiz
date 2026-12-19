@@ -16,24 +16,23 @@ $password = 'root-pass';
 print('問題');
 print('<br />');
 
-try{
+try {
     $dbh = new PDO($dsn, $user, $password);
 
-    if(@$_GET['key']){
-      $key = $_GET['key'];
-      if($_GET['result'] == '1'){
-        $search = $dbh->query("SELECT right_answer_number FROM quiz WHERE id = $key;");
-        $number = $search->fetch();
-        $update = $dbh->query("UPDATE quiz SET right_answer_number = $number[0] + 1 WHERE id = $key;");
-      } else {
-        $search = $dbh->query("SELECT wrong_answer_number FROM quiz WHERE id = $key;");
-        $number = $search->fetch();
-        $update = $dbh->query("UPDATE quiz SET wrong_answer_number = $number[0] + 1 WHERE id = $key;");
-      }
+    if (@$_GET['key']) {
+        $key = $_GET['key'];
+        if ($_GET['result'] == '1') {
+            $search = $dbh->query("SELECT right_answer_number FROM quiz WHERE id = $key;");
+            $number = $search->fetch();
+            $update = $dbh->query("UPDATE quiz SET right_answer_number = $number[0] + 1 WHERE id = $key;");
+        } else {
+            $search = $dbh->query("SELECT wrong_answer_number FROM quiz WHERE id = $key;");
+            $number = $search->fetch();
+            $update = $dbh->query("UPDATE quiz SET wrong_answer_number = $number[0] + 1 WHERE id = $key;");
+        }
     }
     $select = 'SELECT * FROM quiz WHERE status = 1 ORDER BY RAND() LIMIT 1;';
     foreach ($dbh->query($select) as $row) {
-        
         echo <<<EOM
           <p> $row[1] </p>
           <div id=value hidden=hidden>$row[2]</div>
@@ -73,8 +72,8 @@ try{
           </script>
         EOM;
     }
-} catch (PDOException $e){
-    print('Error:'.$e->getMessage());
+} catch (PDOException $e) {
+    print('Error:' . $e->getMessage());
     die();
 }
 

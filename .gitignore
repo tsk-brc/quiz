@@ -6,3 +6,6 @@ mysql/data/*
 !.gitkeep
 
 .DS_Store
+
+# Composerで入れた開発用のツール
+/vendor/

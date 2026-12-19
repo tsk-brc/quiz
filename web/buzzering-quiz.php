@@ -12,8 +12,8 @@
 $dsn = 'mysql:host=mysql; dbname=quiz';
 $user = 'root';
 $password = 'root-pass';
-        
-try{
+
+try {
     $dbh = new PDO($dsn, $user, $password);
 
     $sql = 'SELECT * FROM quiz WHERE status != 0 ORDER BY RAND() LIMIT 1;';
@@ -120,8 +120,8 @@ try{
           </script>
         EOM;
     }
-}catch (PDOException $e){
-    print('Error:'.$e->getMessage());
+} catch (PDOException $e) {
+    print('Error:' . $e->getMessage());
     die();
 }
 
